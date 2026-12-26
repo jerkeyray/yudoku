@@ -80,72 +80,6 @@ const StableVideoContainer = memo(
     prev.videoId === next.videoId && prev.isReadingMode === next.isReadingMode
 );
 
-// Helper function to clean YouTube titles
-function cleanVideoTitle(
-  title: string,
-  lessonNumber: number,
-  courseTitle: string
-): { primary: string; secondary?: string } {
-  // Extract course name (simplify "Statistics" from title patterns)
-  const courseName = courseTitle.split(" ")[0] || "Course";
-
-  // Look for patterns like "Topic: Description" or "Topic - Description"
-  const colonMatch = title.match(/^([^:]+?):\s*(.+)$/);
-  if (colonMatch) {
-    const before = colonMatch[1].trim();
-    const after = colonMatch[2].trim();
-
-    // Extract lesson number from before part if it exists
-    const lessonMatch = before.match(
-      /(?:Lecture|Lec|Video|Episode|Part)\s*(\d+[\.\d]*)/i
-    );
-    const lessonNum = lessonMatch ? lessonMatch[1] : lessonNumber.toString();
-
-    return {
-      primary: after,
-      secondary: `${courseName} · Lecture ${lessonNum}`,
-    };
-  }
-
-  // Look for dash patterns
-  const dashMatch = title.match(/^([^-]+?)\s*-\s*(.+)$/);
-  if (dashMatch) {
-    const before = dashMatch[1].trim();
-    const after = dashMatch[2].trim();
-
-    const lessonMatch = before.match(
-      /(?:Lecture|Lec|Video|Episode|Part)\s*(\d+[\.\d]*)/i
-    );
-    const lessonNum = lessonMatch ? lessonMatch[1] : lessonNumber.toString();
-
-    return {
-      primary: after,
-      secondary: `${courseName} · Lecture ${lessonNum}`,
-    };
-  }
-
-  // Try to remove common prefixes
-  let cleaned = title
-    .replace(/^(Lecture|Video|Episode|Part|Chapter)\s*\d+[\.\-\:]?\s*/i, "")
-    .replace(/^Statistics\s+(Lecture|Video|Lec)?\s*\d+[\.\-\:]?\s*/i, "")
-    .replace(/^[^:]+:\s*/, "") // Remove anything before colon
-    .trim();
-
-  // If we cleaned it significantly, use the cleaned version
-  if (cleaned !== title && cleaned.length > 0) {
-    return {
-      primary: cleaned,
-      secondary: `${courseName} · Lecture ${lessonNumber}`,
-    };
-  }
-
-  // Fallback: just return the title as primary
-  return {
-    primary: title,
-    secondary: `${courseName} · Lecture ${lessonNumber}`,
-  };
-}
-
 export default function CoursePlayer({
   course,
   initialVideoIndex = 0,
@@ -847,11 +781,6 @@ export default function CoursePlayer({
   }
   const totalVideos = course.videos.length;
   const currentLessonNumber = currentVideoIndex + 1;
-  const titleInfo = cleanVideoTitle(
-    currentVideo.title,
-    currentLessonNumber,
-    course.title
-  );
   const isVideoCompleted = watchedVideos.has(currentVideo.id);
 
   const currentChapter =
@@ -891,7 +820,7 @@ export default function CoursePlayer({
       {/* Video Title Above Buttons */}
       <div className="mt-4 mb-2">
         <h2 className="text-xl font-semibold text-foreground">
-          {titleInfo.primary}
+          {currentVideo.title}
         </h2>
         <p className="text-xs text-muted-foreground mt-1.5">{course.title}</p>
       </div>
