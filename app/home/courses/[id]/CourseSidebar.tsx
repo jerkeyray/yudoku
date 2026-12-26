@@ -5,28 +5,6 @@ import { Course, Video, VideoProgress } from "@prisma/client";
 import { Check } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 
-// Helper to clean video titles for sidebar
-function cleanSidebarTitle(title: string): string {
-  // Remove common YouTube patterns
-  let cleaned = title
-    .replace(/^(Lecture|Video|Episode|Part|Chapter)\s*\d+[\.\-\:]?\s*/i, "")
-    .replace(/^Statistics\s+(Lecture|Video|Lec)?\s*\d+[\.\-\:]?\s*/i, "")
-    .trim();
-
-  // Extract meaningful part after colon or dash
-  const colonMatch = cleaned.match(/^[^:]+:\s*(.+)$/);
-  if (colonMatch) {
-    return colonMatch[1].trim();
-  }
-
-  const dashMatch = cleaned.match(/^[^-]+-\s*(.+)$/);
-  if (dashMatch) {
-    return dashMatch[1].trim();
-  }
-
-  return cleaned || title;
-}
-
 type CourseWithProgress = Course & {
   videos: (Video & {
     progress: VideoProgress[];
@@ -191,7 +169,6 @@ export default function CourseSidebar({
               const isActive = localCurrentVideoIndex === index;
               const isCompleted = localWatchedVideos.has(video.id);
               const isUpcoming = index > localCurrentVideoIndex;
-              const cleanedTitle = cleanSidebarTitle(video.title);
 
               return (
                 <button
@@ -233,7 +210,7 @@ export default function CourseSidebar({
                             : "text-muted-foreground text-sm"
                         }`}
                       >
-                        {cleanedTitle}
+                        {video.title}
                       </p>
                     </div>
                   </div>
